@@ -1,0 +1,242 @@
+## Rule 1: Multiple Failed SSH Logons
+
+title: Multiple Failed SSH Logons
+id: a1b2c3d4-1111-4a01-8b01-0a1b2c3d4e01
+status: experimental
+description: Detects failed SSH password attempts, which can point to brute force
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        - 'Failed password for'
+        - 'authentication failure'
+    condition: selection
+falsepositives:
+    - Users mistyping their password
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110
+
+## Rule 2: Root Login Over SSH
+
+title: Root Login Over SSH
+id: a1b2c3d4-1111-4a02-8b02-0a1b2c3d4e02
+status: experimental
+description: Detects a successful SSH login as root
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        - 'Accepted password for root'
+        - 'Accepted publickey for root'
+    condition: selection
+falsepositives:
+    - Approved admin access where root login is allowed
+level: high
+tags:
+    - attack.initial_access
+    - attack.t1078
+
+## Rule 3: New User Added
+
+title: New Linux User Added
+id: a1b2c3d4-1111-4a03-8b03-0a1b2c3d4e03
+status: experimental
+description: Detects creation of a new local user with useradd
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith:
+            - '/useradd'
+            - '/adduser'
+    condition: selection
+falsepositives:
+    - Normal onboarding by administrators
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1136.001
+
+## Rule 4: User Added to Sudo Group
+
+title: User Added to Sudo Group
+id: a1b2c3d4-1111-4a04-8b04-0a1b2c3d4e04
+status: experimental
+description: Detects a user being added to the sudo or wheel group
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '/usermod'
+        CommandLine|contains:
+            - 'sudo'
+            - 'wheel'
+    condition: selection
+falsepositives:
+    - Approved privilege changes
+level: high
+tags:
+    - attack.privilege_escalation
+    - attack.t1078
+
+## Rule 5: Cron Job Modified
+
+title: Crontab Modified
+id: a1b2c3d4-1111-4a05-8b05-0a1b2c3d4e05
+status: experimental
+description: Detects edits to crontab, a common persistence method
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '/crontab'
+        CommandLine|contains:
+            - ' -e'
+            - ' -r'
+    condition: selection
+falsepositives:
+    - Administrators editing scheduled jobs
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1053.003
+
+## Rule 6: Reverse Shell via Bash
+
+title: Bash Reverse Shell
+id: a1b2c3d4-1111-4a06-8b06-0a1b2c3d4e06
+status: experimental
+description: Detects a bash reverse shell pattern in the command line
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains: '/dev/tcp/'
+    condition: selection
+falsepositives:
+    - Rare admin network tests
+level: high
+tags:
+    - attack.execution
+    - attack.t1059.004
+
+## Rule 7: Shell History Cleared
+
+title: Shell History Cleared
+id: a1b2c3d4-1111-4a07-8b07-0a1b2c3d4e07
+status: experimental
+description: Detects clearing of shell history files to hide activity
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains:
+            - 'history -c'
+            - 'rm .bash_history'
+            - '> .bash_history'
+    condition: selection
+falsepositives:
+    - Users clearing their own history
+level: medium
+tags:
+    - attack.defense_evasion
+    - attack.t1070.003
+
+## Rule 8: Passwd or Shadow File Access
+
+title: Shadow File Read
+id: a1b2c3d4-1111-4a08-8b08-0a1b2c3d4e08
+status: experimental
+description: Detects commands reading the shadow password file
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains: '/etc/shadow'
+    condition: selection
+falsepositives:
+    - Backup and audit tools
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1003.008
+
+## Rule 9: Download and Run Script
+
+title: Curl or Wget Piped to Shell
+id: a1b2c3d4-1111-4a09-8b09-0a1b2c3d4e09
+status: experimental
+description: Detects a download piped straight into a shell
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains:
+            - 'curl '
+            - 'wget '
+    pipe_to_shell:
+        CommandLine|contains:
+            - '| sh'
+            - '| bash'
+    condition: selection and pipe_to_shell
+falsepositives:
+    - Some install scripts for legitimate software
+level: high
+tags:
+    - attack.execution
+    - attack.t1059.004
+
+## Rule 10: Sudo Used to Open a Root Shell
+
+title: Sudo Root Shell
+id: a1b2c3d4-1111-4a10-8b10-0a1b2c3d4e10
+status: experimental
+description: Detects sudo being used to open an interactive root shell
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '/sudo'
+        CommandLine|contains:
+            - 'sudo su'
+            - 'sudo -i'
+            - 'sudo bash'
+    condition: selection
+falsepositives:
+    - Normal administrator work
+level: low
+tags:
+    - attack.privilege_escalation
+    - attack.t1548.003
