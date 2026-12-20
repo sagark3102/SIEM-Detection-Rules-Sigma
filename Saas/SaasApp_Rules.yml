@@ -1,0 +1,227 @@
+## Rule 1: Multiple Failed Logins
+
+title: SaaS Multiple Failed Logins
+id: b1c2d3e4-2222-4b01-9c01-1b2c3d4e5f01
+status: experimental
+description: Detects failed logins to a SaaS application, which can point to brute force or password spraying
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: auth
+detection:
+    selection:
+        event_type: 'login'
+        outcome: 'failure'
+    condition: selection
+falsepositives:
+    - Users mistyping their password
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110
+
+## Rule 2: MFA Disabled for a User
+
+title: SaaS MFA Disabled
+id: b1c2d3e4-2222-4b02-9c02-1b2c3d4e5f02
+status: experimental
+description: Detects multi factor authentication being turned off for a user
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'mfa_disabled'
+    condition: selection
+falsepositives:
+    - Approved device changes by administrators
+level: high
+tags:
+    - attack.persistence
+    - attack.t1556
+
+## Rule 3: Login from a New Country
+
+title: SaaS Login from New Country
+id: b1c2d3e4-2222-4b03-9c03-1b2c3d4e5f03
+status: experimental
+description: Detects a successful login from a country not seen before for that user
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: auth
+detection:
+    selection:
+        event_type: 'login'
+        outcome: 'success'
+        new_country: true
+    condition: selection
+falsepositives:
+    - Users travelling
+    - VPN use
+level: medium
+tags:
+    - attack.initial_access
+    - attack.t1078
+
+## Rule 4: Admin Role Granted
+
+title: SaaS Admin Role Granted
+id: b1c2d3e4-2222-4b04-9c04-1b2c3d4e5f04
+status: experimental
+description: Detects a user being given an administrator role
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'role_assigned'
+        role: 'admin'
+    condition: selection
+falsepositives:
+    - Approved privilege changes
+level: high
+tags:
+    - attack.privilege_escalation
+    - attack.t1098
+
+## Rule 5: API Key Created
+
+title: SaaS API Key Created
+id: b1c2d3e4-2222-4b05-9c05-1b2c3d4e5f05
+status: experimental
+description: Detects creation of a new API key, which attackers use for lasting access
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'api_key_created'
+    condition: selection
+falsepositives:
+    - Developers setting up integrations
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1098.001
+
+## Rule 6: Bulk Data Export
+
+title: SaaS Bulk Data Export
+id: b1c2d3e4-2222-4b06-9c06-1b2c3d4e5f06
+status: experimental
+description: Detects a large data export, which can point to data theft
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'data_export'
+    condition: selection
+falsepositives:
+    - Scheduled reports
+    - Approved migrations
+level: high
+tags:
+    - attack.exfiltration
+    - attack.t1567
+
+## Rule 7: Audit Logging Turned Off
+
+title: SaaS Audit Logging Disabled
+id: b1c2d3e4-2222-4b07-9c07-1b2c3d4e5f07
+status: experimental
+description: Detects audit logging being switched off to hide activity
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'audit_log_disabled'
+    condition: selection
+falsepositives:
+    - Rare approved configuration changes
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.t1562
+
+## Rule 8: Mailbox Forwarding Rule Created
+
+title: SaaS Forwarding Rule to External Address
+id: b1c2d3e4-2222-4b08-9c08-1b2c3d4e5f08
+status: experimental
+description: Detects an automatic forwarding rule to an outside address
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'forwarding_rule_created'
+        destination_external: true
+    condition: selection
+falsepositives:
+    - Users forwarding to a personal address with approval
+level: high
+tags:
+    - attack.collection
+    - attack.t1114.003
+
+## Rule 9: Password Reset by Another User
+
+title: SaaS Password Reset by Admin
+id: b1c2d3e4-2222-4b09-9c09-1b2c3d4e5f09
+status: experimental
+description: Detects a password being reset by someone other than the account owner
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'password_reset'
+        actor_is_owner: false
+    condition: selection
+falsepositives:
+    - Help desk resets
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1098
+
+## Rule 10: Third Party App Authorized
+
+title: SaaS Third Party App Authorized
+id: b1c2d3e4-2222-4b10-9c10-1b2c3d4e5f10
+status: experimental
+description: Detects a new third party app being given access, a common way to steal data
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: saas
+    service: audit
+detection:
+    selection:
+        event_type: 'oauth_app_authorized'
+    condition: selection
+falsepositives:
+    - Approved integrations
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1550.001
