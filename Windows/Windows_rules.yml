@@ -1,0 +1,225 @@
+## Rule 1: Multiple Failed Windows Logons
+title: Multiple Failed Windows Logons
+id: 8f1c2a54-3b7e-4d19-9a6e-5c0d1e2f3a47
+status: experimental
+description: Detects failed Windows logon events, which can point to brute force attempts
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4625
+    condition: selection
+falsepositives:
+    - Users mistyping their password
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110
+
+## Rule 2: Security Event Log Cleared
+
+title: Windows Security Event Log Cleared
+id: 2b7d4e61-9c3a-4f58-8e12-6a1b0c9d3e72
+status: experimental
+description: Detects clearing of the Windows Security event log, a common way to hide activity
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 1102
+    condition: selection
+falsepositives:
+    - Planned log maintenance by administrators
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.t1070.001
+
+## Rule 3: New Local User Account Created
+
+title: New Local User Account Created
+id: 5c9e1a37-4d82-4b06-a7f3-1e8d2b6c0f94
+status: experimental
+description: Detects creation of a new local user account
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+    condition: selection
+falsepositives:
+    - Normal onboarding by IT staff
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1136.001
+
+## Rule 4: User Added to Local Administrators Group
+
+title: User Added to Local Administrators Group
+id: 7a3f5d82-1b64-4c97-9e20-8d4c1a6b3f05
+status: experimental
+description: Detects a user being added to the local Administrators group
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4732
+        TargetUserName: Administrators
+    condition: selection
+falsepositives:
+    - Approved privilege changes
+level: high
+tags:
+    - attack.privilege_escalation
+    - attack.t1078
+
+## Rule 5: Encoded PowerShell Command
+
+title: Suspicious Encoded PowerShell Command
+id: 3e6b9c14-7d25-4a81-b3f0-2c5a8d1e4b67
+status: experimental
+description: Detects PowerShell started with an encoded command argument
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+    condition: selection
+falsepositives:
+    - Some admin and deployment scripts
+level: medium
+tags:
+    - attack.execution
+    - attack.t1059.001
+
+## Rule 6: Scheduled Task Created
+
+title: Scheduled Task Created
+id: 9d2a4f68-5c13-4e70-8b91-3f7e0a2c6d58
+status: experimental
+description: Detects creation of a new scheduled task, often used for persistence
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+    condition: selection
+falsepositives:
+    - Legitimate software installs and admin jobs
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1053.005
+
+## Rule 7: New Service Installed
+
+title: New Service Installed
+id: 4f8c1b95-2a36-4d07-9e14-6b3d5a7c0e82
+status: experimental
+description: Detects installation of a new Windows service
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+    condition: selection
+falsepositives:
+    - Software installs and updates
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1543.003
+
+## Rule 8: Shadow Copy Deletion
+
+title: Volume Shadow Copy Deletion
+id: 1a5e7d39-8b42-4c60-a9f1-4d2c6e8b0a73
+status: experimental
+description: Detects deletion of shadow copies, common before ransomware encryption
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\vssadmin.exe'
+        CommandLine|contains|all:
+            - 'delete'
+            - 'shadows'
+    condition: selection
+falsepositives:
+    - Rare admin maintenance
+level: high
+tags:
+    - attack.impact
+    - attack.t1490
+
+## Rule 9: Whoami Execution
+
+title: Whoami Execution
+id: 6c3b8e24-9f51-4a72-8d06-1e7a4c5b9d30
+status: experimental
+description: Detects whoami being run, often an early discovery step after access
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\whoami.exe'
+    condition: selection
+falsepositives:
+    - Administrators and support scripts
+level: low
+tags:
+    - attack.discovery
+    - attack.t1033
+
+## Rule 10: Registry Run Key Modified
+
+title: Registry Run Key Modified
+id: 8e4d2a76-3c19-4b85-9f60-5a1c7d3e2b49
+status: experimental
+description: Detects changes to registry Run keys, a common persistence spot
+author: Sagar Kumar
+date: 2026/12/20
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Run'
+    condition: selection
+falsepositives:
+    - Legitimate software installers
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1547.001
